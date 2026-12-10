@@ -1,0 +1,68 @@
+<Window x:Class="ThumbBar.Views.FloatingBarWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="ClearType">
+    <!-- ClipToBounds=True on root clips cleanly right at the screen bezel while ExpandedRoot's Margin leaves room for local GPU shadows! -->
+    <Grid x:Name="OuterMarginGrid" Margin="0" Background="{x:Null}" ClipToBounds="True">
+        <!-- Expanded Bar Stack (Optional Top Temp-Pin Orb + Concentric Glass Wing) -->
+        <StackPanel x:Name="ExpandedRoot" Margin="14,12,0,12" Orientation="Vertical" HorizontalAlignment="Right" VerticalAlignment="Center" Background="{x:Null}" RenderTransformOrigin="0.5,0.5">
+            <StackPanel.RenderTransform>
+                <TranslateTransform x:Name="BarSlideTransform" X="0" Y="0"/>
+            </StackPanel.RenderTransform>
+
+            <!-- Temporary Pin/Lock Miniature Orb (shown ONLY when Auto-Collapse Mode is active!) -->
+            <Border x:Name="AutoHidePinOrb"
+                    Visibility="Collapsed"
+                    Width="26"
+                    Height="26"
+                    CornerRadius="13"
+                    BorderThickness="1"
+                    Cursor="Hand"
+                    HorizontalAlignment="Center"
+                    Margin="0,0,0,7"
+                    ToolTip="锁定侧边栏（临时关闭自动收起）">
+                <ContentPresenter x:Name="AutoHidePinIconHost" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+            </Border>
+
+            <!-- Concentric Edge-Docked Translucent Glass Wing (morphs into full rounded capsule when peeled off edge!) -->
+            <Border x:Name="BarShell"
+                    HorizontalAlignment="Right"
+                    Background="Transparent"
+                    SnapsToDevicePixels="False">
+                <StackPanel x:Name="ButtonsPanel" Orientation="Vertical" HorizontalAlignment="Center"/>
+            </Border>
+        </StackPanel>
+
+        <!-- Half-Hidden Translucent Edge Tab (shares same Grid so toggling NEVER resizes the layered Win32 window!) -->
+        <Border x:Name="HalfHidePill"
+                Visibility="Hidden"
+                Width="11"
+                Height="72"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Right"
+                CornerRadius="5.5,0,0,5.5"
+                BorderThickness="1,1,0,1"
+                Cursor="Hand"
+                ToolTip="点击或向内滑动展开 ThumbBar">
+            <Border.RenderTransform>
+                <TranslateTransform x:Name="PillSlideTransform" X="0" Y="0"/>
+            </Border.RenderTransform>
+            <Border x:Name="HalfHideInnerBar"
+                    Width="3"
+                    Height="30"
+                    CornerRadius="1.5"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center"/>
+        </Border>
+    </Grid>
+</Window>

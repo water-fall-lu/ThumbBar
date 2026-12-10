@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\ThumbBar.ico</ApplicationIcon>
+    <AssemblyName>ThumbBar</AssemblyName>
+    <RootNamespace>ThumbBar</RootNamespace>
+    <Version>0.0.1</Version>
+    <AssemblyVersion>0.0.1.0</AssemblyVersion>
+    <FileVersion>0.0.1.0</FileVersion>
+    <Authors>waterfall</Authors>
+    <Copyright>Copyright (c) 2026 waterfall</Copyright>
+    <Product>ThumbBar</Product>
+    <Description>Ergonomic edge-docked touch shortcut bar with radial thumb-arc folders for Windows tablets.</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\ThumbBar.ico" />
+    <Resource Include="Assets\ThumbBarLogo.png" />
+    <Resource Include="Assets\wechat_donate.jpg" />
+    <Resource Include="Assets\buymeacoffee_qr.png" />
+    <EmbeddedResource Include="Assets\ThumbBar.ico" LogicalName="ThumbBar.Assets.ThumbBar.ico" />
+    <EmbeddedResource Include="Assets\Driver\interception.dll" LogicalName="ThumbBar.Driver.interception.dll" />
+    <EmbeddedResource Include="Assets\Driver\install-interception.exe" LogicalName="ThumbBar.Driver.install-interception.exe" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,105 @@
+<Window x:Class="ThumbBar.Views.CalibrationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="#99101624"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize">
+    <Grid>
+        <!-- Interactive swipe & preview layer -->
+        <Canvas x:Name="DrawCanvas" Background="Transparent" ClipToBounds="False"/>
+
+        <!-- Center guidance & live fine-tune card -->
+        <Border x:Name="GuideCard"
+                Width="440"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Center"
+                Background="#EE1B2232"
+                BorderBrush="#6693C5FD"
+                BorderThickness="1.2"
+                CornerRadius="18"
+                Padding="22">
+            <StackPanel>
+                <TextBlock Text="👆 拇指舒适区一笔画校准"
+                           FontSize="20" FontWeight="SemiBold" Foreground="White"
+                           HorizontalAlignment="Center"/>
+                <TextBlock x:Name="InstructionText"
+                           Text="保持日常单手握持姿势，用大拇指从屏幕边缘向屏幕内侧自然划一条最舒服的弧线（约 60°~75°）。"
+                           FontSize="13.5" Foreground="#CBD5E1" TextWrapping="Wrap"
+                           TextAlignment="Center" Margin="0,10,0,12"/>
+
+                <TextBlock x:Name="SummaryText"
+                           Text="等待滑动轨迹..."
+                           FontSize="13" FontWeight="Medium" Foreground="#60A5FA"
+                           TextAlignment="Center" Margin="0,0,0,12"/>
+
+                <!-- Live Fine-Tuning Sliders (shown after swipe or anytime) -->
+                <StackPanel x:Name="SlidersPanel" Margin="0,4,0,14">
+                    <Grid Margin="0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="95"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="46"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="按钮大小" Foreground="#E2E8F0" VerticalAlignment="Center"/>
+                        <Slider x:Name="ButtonSizeSlider" Grid.Column="1" Minimum="36" Maximum="68" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OnSliderChanged"/>
+                        <TextBlock x:Name="ButtonSizeVal" Grid.Column="2" Foreground="#93C5FD" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <Grid Margin="0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="95"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="46"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="圆弧半径" Foreground="#E2E8F0" VerticalAlignment="Center"/>
+                        <Slider x:Name="RadiusSlider" Grid.Column="1" Minimum="88" Maximum="220" TickFrequency="2" IsSnapToTickEnabled="True" ValueChanged="OnSliderChanged"/>
+                        <TextBlock x:Name="RadiusVal" Grid.Column="2" Foreground="#93C5FD" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <Grid Margin="0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="95"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="46"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="圆弧角度" Foreground="#E2E8F0" VerticalAlignment="Center"/>
+                        <Slider x:Name="SweepSlider" Grid.Column="1" Minimum="45" Maximum="105" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OnSliderChanged"/>
+                        <TextBlock x:Name="SweepVal" Grid.Column="2" Foreground="#93C5FD" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <Grid Margin="0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="95"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="46"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="按钮间距" Foreground="#E2E8F0" VerticalAlignment="Center"/>
+                        <Slider x:Name="StepSlider" Grid.Column="1" Minimum="12" Maximum="34" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OnSliderChanged"/>
+                        <TextBlock x:Name="StepVal" Grid.Column="2" Foreground="#93C5FD" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                </StackPanel>
+
+                <CheckBox x:Name="PortraitOverrideCheck"
+                          Content="当前为竖屏：保存为竖屏专属手感（不覆盖横屏）"
+                          Foreground="#E2E8F0"
+                          Visibility="Collapsed"
+                          Margin="0,0,0,12"/>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Button Content="重新划一次" Click="OnResetClick"
+                            Padding="16,8" Margin="0,0,10,0"
+                            Background="#334155" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+                    <Button Content="保存给当前屏幕" Click="OnSaveClick"
+                            Padding="18,8" Margin="0,0,10,0"
+                            Background="#2563EB" Foreground="White" FontWeight="SemiBold" BorderThickness="0" Cursor="Hand"/>
+                    <Button Content="取消" Click="OnCancelClick"
+                            Padding="14,8"
+                            Background="#475569" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
