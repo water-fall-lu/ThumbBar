@@ -24,6 +24,8 @@ public static class Win32
     public const int WM_DPICHANGED = 0x02E0;
     public const int WM_DISPLAYCHANGE = 0x007E;
     public const int WM_GETMINMAXINFO = 0x0024;
+    public const int WM_SYSCOMMAND = 0x0112;
+    public const int SC_MINIMIZE = 0xF020;
     public const int WM_INPUT = 0x00FF;
     public const int WM_TABLET_QUERYSYSTEMGESTURESTATUS = 0x02CC;
 
@@ -85,6 +87,8 @@ public static class Win32
     public const uint SWP_NOMOVE = 0x0002;
     public const uint SWP_NOZORDER = 0x0004;
     public const uint SWP_NOACTIVATE = 0x0010;
+    public const uint SWP_SHOWWINDOW = 0x0040;
+    public const int SW_SHOWNOACTIVATE = 4;
     public static readonly IntPtr HWND_TOPMOST = new(-1);
 
     public const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
@@ -246,6 +250,14 @@ public static class Win32
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool IsIconic(IntPtr hWnd);
 
     [DllImport("user32.dll", SetLastError = true)]
     public static extern uint SendInput(uint nInputs, [MarshalAs(UnmanagedType.LPArray), In] INPUT[] pInputs, int cbSize);
@@ -416,6 +428,14 @@ public static class Win32
             case WM_POINTERACTIVATE:
                 handled = true;
                 return new IntPtr(PA_NOACTIVATE);
+            case WM_SYSCOMMAND:
+                // Never allow Win+D ("Show Desktop") or system commands to minimize our floating overlays!
+                if (((int)wParam.ToInt64() & 0xFFF0) == SC_MINIMIZE)
+                {
+                    handled = true;
+                    return IntPtr.Zero;
+                }
+                break;
             case WM_TABLET_QUERYSYSTEMGESTURESTATUS:
                 handled = true;
                 return new IntPtr(TABLET_DISABLE_ALL_TOUCH_NOISE);

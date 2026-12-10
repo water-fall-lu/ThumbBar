@@ -153,13 +153,18 @@ public partial class DirectionPadWindow : Window
         var hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
         if (hwnd != IntPtr.Zero)
         {
+            if (WindowState == WindowState.Minimized || Win32.IsIconic(hwnd))
+            {
+                WindowState = WindowState.Normal;
+                Win32.ShowWindow(hwnd, Win32.SW_SHOWNOACTIVATE);
+            }
             Win32.SetWindowPos(
                 hwnd, Win32.HWND_TOPMOST,
                 (int)Math.Round(minX * _dpiScale),
                 (int)Math.Round(minY * _dpiScale),
                 (int)Math.Round(winW * _dpiScale),
                 (int)Math.Round(winH * _dpiScale),
-                Win32.SWP_NOACTIVATE);
+                Win32.SWP_NOACTIVATE | Win32.SWP_SHOWWINDOW);
         }
 
         int token = _animToken;

@@ -449,7 +449,10 @@ public partial class FloatingBarWindow : Window
             Dispatcher.BeginInvoke(DispatcherPriority.Background, () => _arcWindow.PrewarmOffscreen(warmDpi));
         }
 
-        DebugLogger.Info("DISP", $"Layout mon={_currentMonitor.Fingerprint} phys={_currentMonitor.PhysicalBounds.Width:0}x{_currentMonitor.PhysicalBounds.Height:0} dpi={_currentMonitor.DpiScale:0.##} barWin={ActualWidth:0}x{ActualHeight:0} shellW={BarShell.Width:0.0} btn={_renderedBtnSize:0}");
+        if (_currentMonitor != null)
+        {
+            DebugLogger.Info("DISP", $"Layout mon={_currentMonitor.Fingerprint} phys={_currentMonitor.PhysicalBounds.Width:0}x{_currentMonitor.PhysicalBounds.Height:0} dpi={_currentMonitor.DpiScale:0.##} barWin={ActualWidth:0}x{ActualHeight:0} shellW={BarShell.Width:0.0} btn={_renderedBtnSize:0}");
+        }
     }
 
     private void EnsureCurrentScreenProfile()
@@ -709,6 +712,11 @@ public partial class FloatingBarWindow : Window
         var hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
         if (hwnd != IntPtr.Zero)
         {
+            if (WindowState == WindowState.Minimized || Win32.IsIconic(hwnd))
+            {
+                WindowState = WindowState.Normal;
+                Win32.ShowWindow(hwnd, Win32.SW_SHOWNOACTIVATE);
+            }
             Win32.SetWindowPos(
                 hwnd,
                 Win32.HWND_TOPMOST,

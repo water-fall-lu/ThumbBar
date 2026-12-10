@@ -69,8 +69,8 @@ public sealed class OutsideTapHook : IDisposable
             _hookId = Win32.SetWindowsHookEx(Win32.WH_MOUSE_LL, _proc, IntPtr.Zero, 0);
         }
 
-        // 2. Ensure persistent Touch/Pen Raw Input sink exists (created ONCE, zero cost on subsequent opens!)
-        EnsureRawInputSinkInitialized();
+        // 2. Register Touch/Pen Raw Input ONLY while listening (unregistered immediately in Stop() so ZERO hooks remain when idle!)
+        RegisterRawTouchSink();
 
         // 3. WinEventHook for capture start in other apps
         _captureEventProc = OnCaptureStartEvent;
@@ -121,48 +121,69 @@ public sealed class OutsideTapHook : IDisposable
             Win32.UnhookWindowsHookEx(_hookId);
             _hookId = IntPtr.Zero;
         }
+        UnregisterRawTouchSink();
         _proc = null;
         _isInsideOwnUi = null;
         _onOutsideDown = null;
     }
 
-    private void EnsureRawInputSinkInitialized()
+    private void RegisterRawTouchSink()
     {
-        if (_rawInputSource != null) return;
         try
         {
-            _rawBuf = Marshal.AllocHGlobal(RawBufSize);
-            var p = new HwndSourceParameters("ThumbBarTouchRawSink")
+            if (_rawInputSource == null)
             {
-                Width = 0,
-                Height = 0,
-                PositionX = 0,
-                PositionY = 0,
-                ParentWindow = new IntPtr(-3), // HWND_MESSAGE
-                WindowStyle = 0
-            };
-            _rawInputSource = new HwndSource(p);
-            _rawInputSource.AddHook(RawInputWndProc);
+                _rawBuf = Marshal.AllocHGlobal(RawBufSize);
+                var p = new HwndSourceParameters("ThumbBarTouchRawSink")
+                {
+                    Width = 0,
+                    Height = 0,
+                    PositionX = 0,
+                    PositionY = 0,
+                    ParentWindow = new IntPtr(-3), // HWND_MESSAGE
+                    WindowStyle = 0
+                };
+                _rawInputSource = new HwndSource(p);
+                _rawInputSource.AddHook(RawInputWndProc);
+            }
 
-            var hwnd = _rawInputSource.Handle;
-            var devices = new[]
+            if (!_rawInputRegistered)
             {
-                // Touch Screen + Pen ONLY (no Mouse — avoids flooding WM_INPUT on mouse movement!)
-                new Win32.RAWINPUTDEVICE { usUsagePage = 0x0D, usUsage = 0x04, dwFlags = Win32.RIDEV_INPUTSINK, hwndTarget = hwnd },
-                new Win32.RAWINPUTDEVICE { usUsagePage = 0x0D, usUsage = 0x02, dwFlags = Win32.RIDEV_INPUTSINK, hwndTarget = hwnd }
-            };
+                var hwnd = _rawInputSource.Handle;
+                var devices = new[]
+                {
+                    // Touch Screen + Pen ONLY while popup is active
+                    new Win32.RAWINPUTDEVICE { usUsagePage = 0x0D, usUsage = 0x04, dwFlags = Win32.RIDEV_INPUTSINK, hwndTarget = hwnd },
+                    new Win32.RAWINPUTDEVICE { usUsagePage = 0x0D, usUsage = 0x02, dwFlags = Win32.RIDEV_INPUTSINK, hwndTarget = hwnd }
+                };
 
-            _rawInputRegistered = Win32.RegisterRawInputDevices(
-                devices,
-                (uint)devices.Length,
-                (uint)Marshal.SizeOf<Win32.RAWINPUTDEVICE>());
-            DebugLogger.Info("HOOK", $"RawInput Touch/Pen sink initialized: registered={_rawInputRegistered}");
+                _rawInputRegistered = Win32.RegisterRawInputDevices(
+                    devices,
+                    (uint)devices.Length,
+                    (uint)Marshal.SizeOf<Win32.RAWINPUTDEVICE>());
+            }
         }
         catch (Exception ex)
         {
             _rawInputRegistered = false;
-            DebugLogger.Warn("HOOK", $"RawInput init failed: {ex.Message}");
+            DebugLogger.Warn("HOOK", $"RawInput register failed: {ex.Message}");
         }
+    }
+
+    private void UnregisterRawTouchSink()
+    {
+        if (!_rawInputRegistered) return;
+        try
+        {
+            var devices = new[]
+            {
+                new Win32.RAWINPUTDEVICE { usUsagePage = 0x0D, usUsage = 0x04, dwFlags = Win32.RIDEV_REMOVE, hwndTarget = IntPtr.Zero },
+                new Win32.RAWINPUTDEVICE { usUsagePage = 0x0D, usUsage = 0x02, dwFlags = Win32.RIDEV_REMOVE, hwndTarget = IntPtr.Zero }
+            };
+            Win32.RegisterRawInputDevices(devices, (uint)devices.Length, (uint)Marshal.SizeOf<Win32.RAWINPUTDEVICE>());
+        }
+        catch { }
+        _rawInputRegistered = false;
     }
 
     private IntPtr RawInputWndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -283,20 +304,6 @@ public sealed class OutsideTapHook : IDisposable
     public void Dispose()
     {
         Stop();
-        if (_rawInputRegistered)
-        {
-            try
-            {
-                var devices = new[]
-                {
-                    new Win32.RAWINPUTDEVICE { usUsagePage = 0x0D, usUsage = 0x04, dwFlags = Win32.RIDEV_REMOVE, hwndTarget = IntPtr.Zero },
-                    new Win32.RAWINPUTDEVICE { usUsagePage = 0x0D, usUsage = 0x02, dwFlags = Win32.RIDEV_REMOVE, hwndTarget = IntPtr.Zero }
-                };
-                Win32.RegisterRawInputDevices(devices, (uint)devices.Length, (uint)Marshal.SizeOf<Win32.RAWINPUTDEVICE>());
-            }
-            catch { }
-            _rawInputRegistered = false;
-        }
         if (_rawInputSource != null)
         {
             try

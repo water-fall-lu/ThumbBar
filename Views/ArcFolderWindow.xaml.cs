@@ -260,11 +260,19 @@ public partial class ArcFolderWindow : Window
         var hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
         if (hwnd != IntPtr.Zero)
         {
+            // Recover cleanly if Win+D ("Show Desktop") ever minimized or cloaked the offscreen-parked HWND!
+            if (WindowState == WindowState.Minimized || Win32.IsIconic(hwnd))
+            {
+                DebugLogger.Warn("UI", "ArcFolder HWND was minimized (likely after Win+D); restoring without activation");
+                WindowState = WindowState.Normal;
+                Win32.ShowWindow(hwnd, Win32.SW_SHOWNOACTIVATE);
+            }
+
             int physX = (int)Math.Round(winLeft * _dpiScale);
             int physY = (int)Math.Round(winTop * _dpiScale);
             int physW = (int)Math.Round(winWidth * _dpiScale);
             int physH = (int)Math.Round(winHeight * _dpiScale);
-            uint flags = Win32.SWP_NOACTIVATE;
+            uint flags = Win32.SWP_NOACTIVATE | Win32.SWP_SHOWWINDOW;
             if (physW == _lastPhysW && physH == _lastPhysH)
                 flags |= Win32.SWP_NOSIZE;
             else
