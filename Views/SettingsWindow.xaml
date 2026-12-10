@@ -184,7 +184,7 @@
                     <Image Source="pack://application:,,,/Assets/ThumbBarLogo.png" Width="36" Height="36" RenderOptions.BitmapScalingMode="HighQuality"/>
                     <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
                         <TextBlock Text="ThumbBar" FontSize="16" FontWeight="Bold" Foreground="#0F172A"/>
-                        <TextBlock Text="v0.0.1" FontSize="11.5" Foreground="#64748B"/>
+                        <TextBlock Text="v0.0.2" FontSize="11.5" Foreground="#64748B"/>
                     </StackPanel>
                 </StackPanel>
 
@@ -535,7 +535,7 @@
                                     </Grid.RowDefinitions>
 
                                     <TextBlock x:Name="LblAboutVersionKey" Grid.Row="0" Grid.Column="0" Foreground="#64748B" VerticalAlignment="Center"/>
-                                    <TextBlock Text="v0.0.1 (.NET 10 / WPF)" Grid.Row="0" Grid.Column="1" FontWeight="SemiBold" Foreground="#0F172A" VerticalAlignment="Center"/>
+                                    <TextBlock Text="v0.0.2 (.NET 10 / WPF)" Grid.Row="0" Grid.Column="1" FontWeight="SemiBold" Foreground="#0F172A" VerticalAlignment="Center"/>
 
                                     <TextBlock x:Name="LblAboutAuthorKey" Grid.Row="1" Grid.Column="0" Foreground="#64748B" VerticalAlignment="Center"/>
                                     <Button x:Name="BtnOpenAuthor" Grid.Row="1" Grid.Column="1" Content="waterfall (@water-fall-lu)"

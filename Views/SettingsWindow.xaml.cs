@@ -69,7 +69,7 @@ public partial class SettingsWindow : Window
         NavScreens.Content = Loc.T("屏幕与手感", "Displays & Sizing");
         NavGeneral.Content = Loc.T("引擎与通用", "Input & General");
         NavAbout.Content = Loc.T("关于与赞赏", "About & Support");
-        SidebarFooterText.Text = Loc.T("v0.0.1 · MIT 开源", "v0.0.1 · MIT License");
+        SidebarFooterText.Text = Loc.T("v0.0.2 · MIT 开源", "v0.0.2 · MIT License");
 
         // Page 1: Scenes
         LblScenesHeader.Text = Loc.T("场景与公共模板库", "Scenes & Templates");
